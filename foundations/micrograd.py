@@ -102,6 +102,37 @@ class Value:
 def numerical_grad(f, x, eps=1e-4):
     return (f(x + eps) - f(x - eps)) / 2 / eps    
 
+def matmul(a, b):
+    result = []
+    for i in range(len(a)):
+        result_row = []        
+        for col_b in range(len(b[0])):
+            acc = Value(0.0)
+            for j in range(len(a[i])):
+                acc += a[i][j] * b[j][col_b]
+            result_row.append(acc)
+
+        result.append(result_row)
+
+    return result        
+
+def add_bias(a, b):
+    result = []
+    for i in range(len(a)):
+        result.append([])
+        for j in range(len(a[0])):
+            result[i].append(a[i][j] + b[j])
+
+    return result            
+
+def relu_matrix(a):
+    result = []
+    for i in range(len(a)):
+        result.append([])
+        for j in range(len(a[i])):
+            result[i].append(a[i][j].relu())
+    return result
+
 class Neuron:
     def __init__(self, nin, activation = "relu"):        
         # use He uniform, since Relu zeroing negative vals, breaking activation distribution
