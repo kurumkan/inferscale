@@ -54,7 +54,7 @@ with torch.no_grad():
 torch.save(model.state_dict(), "./foundations/mnist/mnist_weights.pt")
 
 # get weights information
-weights = torch.load("mnist_weights.pt", weights_only=True)
+weights = torch.load("./foundations/mnist/mnist_weights.pt", weights_only=True)
 for name, tensor in weights.items():
     print(name, tuple(tensor.shape), tensor.dtype)
 print(weights["0.weight"][0, :5])
