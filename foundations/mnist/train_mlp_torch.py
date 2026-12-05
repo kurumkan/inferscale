@@ -1,5 +1,4 @@
 from torchvision.datasets import MNIST
-import numpy as np
 import torch
 from torch.utils.data import DataLoader
 from torchvision.transforms import ToTensor
@@ -54,14 +53,9 @@ with torch.no_grad():
 # save weights
 torch.save(model.state_dict(), "./foundations/mnist/mnist_weights.pt")
 
-
-
-# weights = torch.load("mnist_weights.pt", weights_only=True)
-
-# for name, tensor in weights.items():
-#     print(name, tuple(tensor.shape), tensor.dtype)
-
-# print(weights["0.weight"][0, :5])
-
-
-# print(weights)
+# get weights information
+weights = torch.load("mnist_weights.pt", weights_only=True)
+for name, tensor in weights.items():
+    print(name, tuple(tensor.shape), tensor.dtype)
+print(weights["0.weight"][0, :5])
+print(weights)
