@@ -17,15 +17,16 @@ model = torch.nn.Sequential(
 loss_fn = torch.nn.CrossEntropyLoss() # getting loss
 optimizer = torch.optim.SGD(model.parameters(), lr=0.01) # get optimizer to update grads with the learning rate
 
-for images, target in loader:
-    x = images.reshape(-1, 784) # -1 тогда пайторч сам подстроит размерность под текущее количество картинок в батче    
-    
-    scores = model(x) # forward
-    loss = loss_fn(scores, target)
+for epoch in range(10):
+    for images, target in loader:
+        x = images.reshape(-1, 784) # -1 тогда пайторч сам подстроит размерность под текущее количество картинок в батче    
+        
+        scores = model(x) # forward
+        loss = loss_fn(scores, target)
 
-    optimizer.zero_grad() # reset grads
-    loss.backward() # backward pass
-    optimizer.step() # update params with optimizer
+        optimizer.zero_grad() # reset grads
+        loss.backward() # backward pass
+        optimizer.step() # update params with optimizer
 
 # get 10_000 test pics
 test_data = MNIST(root="data", train=False, download=True, transform=ToTensor())
