@@ -56,7 +56,11 @@ torch.save(model.state_dict(), "./foundations/mnist/mnist_weights.pt")
 
 # get weights information
 weights = torch.load("./foundations/mnist/mnist_weights.pt", weights_only=True)
-for name, tensor in weights.items():
-    print(name, tuple(tensor.shape), tensor.dtype)
-print(weights["0.weight"][0, :5])
-print(weights)
+
+
+
+print("Accuracy:", 100 * correct / total)
+print("Always dog baseline:", 100 * dogs / total)
+print("Cat recall:", 100 * cats_correct / (total - dogs))
+print("Dog recall:", 100 * (correct - cats_correct) / dogs)
+
