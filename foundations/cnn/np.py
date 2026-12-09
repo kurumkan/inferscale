@@ -15,7 +15,24 @@ def conv2d(x_input, k, b=0, padding=0, stride=1):
         
     return np.array(result)
 
-    
+def conv2d_multi_in(x, k, b=0, padding=0, stride=1):
+    _, H, W = x.shape
+    _, k_h, k_w = k.shape
+    h_out = (H + 2 * padding - k_h) // stride + 1
+    w_out = (W + 2 * padding - k_w) // stride + 1
+    acc = np.zeros((h_out, w_out))
+    for i in range(len(x)):
+        acc += conv2d(x[i], k[i], 0, padding, stride)       
+            
+    return acc + b
+
+def conv2d_multi_in_out(x, weights, bias, padding=0, stride=1):
+    acc = []
+    for i in range(len(weights)):
+        result = conv2d_multi_in(x, weights[i], bias[i], padding, stride)
+        acc.append(result)
+
+    return np.array(acc)
 
 x = np.array([
     [1, 2, 3, 0],
@@ -23,14 +40,57 @@ x = np.array([
     [7, 8, 9, 2],
     [0, 1, 2, 3]
 ])
-
 k = np.array([
     [1,  0],
     [0, -1]
 ])
-
 result = conv2d(x, k, 1, 1, 2)
-
 print(result)
 
 
+x = np.array([
+    [
+        [1, 2, 3],
+        [4, 5, 6],
+        [7, 8, 9]
+    ],
+    [
+        [2, 0, 1],
+        [3, 4, 0],
+        [1, 2, 5]
+    ]
+])
+k = np.array([
+    [
+        [1,  0],
+        [0, -1]
+    ],
+    [
+        [0, 1],
+        [1, 0]
+    ]
+])
+result = conv2d_multi_in(x, k, b=1, padding=1, stride=2)
+print(result)
+
+weights = np.array([
+    [
+        [[1, 0],
+         [0, -1]],
+
+        [[0, 1],
+         [1, 0]]
+    ],
+    [
+        [[1, 1],
+         [0, 0]],
+
+        [[-1, 0],
+         [0, 0]]
+    ]
+])
+
+bias = np.array([1, -1])
+
+result = conv2d_multi_in_out(x, weights, bias, padding=0, stride=1)
+print(result)
