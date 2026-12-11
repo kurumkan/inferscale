@@ -1,9 +1,11 @@
 from model import model, train_loader, val_loader
 import torch
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-best_model_path = "./foundations/cnn/data/cnn_augmented_best_30.pt"
-graph_path = "./foundations/cnn/data/training_history_augmented_30.png"
+best_model_path = "./foundations/cnn/data/augmented_30_adam_dropout.pt"
+graph_path = "./foundations/cnn/data/augmented_30_adam_dropout.png"
 
 learning_rate = 0.01
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -155,6 +157,3 @@ plt.savefig(
     graph_path,
     dpi=150
 )
-
-# Показываем графики
-plt.show()

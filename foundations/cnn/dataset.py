@@ -65,6 +65,7 @@ transform = transforms.Compose([
     transforms.ToTensor(),
 ])
 
+# доп трансформации к тренинг сету чтобы избежать переобучения
 train_transform = transforms.Compose([
     transforms.Resize((128, 128)),
     transforms.RandomHorizontalFlip(p=0.5),

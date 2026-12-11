@@ -30,5 +30,6 @@ model = torch.nn.Sequential(
     torch.nn.Flatten(),
     torch.nn.Linear(16384, 128),
     torch.nn.ReLU(),
+    torch.nn.Dropout(p=0.5), # случайное обнуление выходных значений нейронов во время обучения - чтобы избежать оверфиттинга
     torch.nn.Linear(128, 1)
 )
