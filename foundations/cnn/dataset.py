@@ -2,7 +2,7 @@ from pathlib import Path
 from PIL import Image, UnidentifiedImageError
 from torchvision.transforms import transforms
 import random
-from collections import defaultdict, Counter
+from collections import defaultdict
 from torch.utils.data import Dataset
 
 random.seed(42)
@@ -33,23 +33,18 @@ def split_dataset(data):
     test_data = data[validation_end:]
     return train_data, validation_data, test_data
 
-print(f"Найдено поврежденных или неподходящих файлов: {len(broken_files)}")
-for path, error in broken_files:
-    print(f" - {path}: {error}")
+class CatsDogsDataset(Dataset):
+    def __init__(self, data, transform):
+        self.data = data
+        self.transform = transform
 
-jpg_files = list(data_dir.glob("cats/*.jpg"))
-if jpg_files:
-    img = Image.open(jpg_files[0]).convert("RGB")
-else:
-    raise FileNotFoundError("No .jpg files found in the directory.")
+    def __len__(self):
+        return len(self.data)
 
-transform = transforms.Compose([
-    transforms.Resize((128, 128)),
-    transforms.ToTensor(),
-])
-
-x = transform(img)
-print(x.shape)  
+    def __getitem__(self, index):
+        file_path, label = self.data[index]
+        img = Image.open(file_path).convert("RGB")
+        return self.transform(img), label
 
 random.shuffle(categories['cats'])
 random.shuffle(categories['dogs'])
@@ -65,29 +60,29 @@ random.shuffle(train_data)
 random.shuffle(val_data)
 random.shuffle(test_data)
 
-for name, dataset in [("Train", train_data), ("Val", val_data), ("Test", test_data)]:
-    counts = Counter(label for _, label in dataset)
-    print(f"{name:<5} -> Всего: {len(dataset)} | Кошки (0): {counts[0]} | Собаки (1): {counts[1]}")
+transform = transforms.Compose([
+    transforms.Resize((128, 128)),
+    transforms.ToTensor(),
+])
 
-class CatsDogsDataset(Dataset):
-    def __init__(self, data, transform=None):
-        self.data = data
-        self.transform = transform
+train_transform = transforms.Compose([
+    transforms.Resize((128, 128)),
+    transforms.RandomHorizontalFlip(p=0.5),
+    transforms.RandomRotation(10),
+    transforms.ColorJitter(brightness=0.2, contrast=0.2),
+    transforms.ToTensor()
+])
 
-    def __len__(self):
-        return len(self.data)
-
-    def __getitem__(self, index):
-        file_path, label = self.data[index]
-        img = Image.open(file_path).convert("RGB")
-        return self.transform(img), label
-    
-train_dataset = CatsDogsDataset(train_data, transform)
+train_dataset = CatsDogsDataset(train_data, train_transform)
 val_dataset = CatsDogsDataset(val_data, transform)
 test_dataset = CatsDogsDataset(test_data, transform)
 
-image, label = train_dataset[0]
-
-print(image.shape)
-print(label)
-print(len(train_dataset))        
+if __name__ == "__main__":
+    print(f"Найдено поврежденных или неподходящих файлов: {len(broken_files)}")
+    for path, error in broken_files:
+        print(f" - {path}: {error}")
+            
+    image, label = train_dataset[0]
+    print(image.shape)
+    print(label)
+    print(len(train_dataset))        

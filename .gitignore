@@ -2,3 +2,4 @@
 notes/
 data/
 foundations/cnn/data
+/__pycache__/
